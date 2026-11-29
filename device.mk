@@ -24,13 +24,11 @@ ENABLE_VIRTUAL_AB := true
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
-# Kernel modules (5.10-gki, from stock vendor_boot recovery ramdisk)
-# loaded at boot by kernel_module_loader (ymdzq patch: load prebuilt modules first)
-PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,${LOCAL_PATH}/prebuilt/modules,${TARGET_COPY_OUT_VENDOR_RAMDISK}/lib/modules) \
-    $(LOCAL_PATH)/prebuilt/modules.load.recovery:${TARGET_COPY_OUT_VENDOR_RAMDISK}/lib/modules/modules.load.recovery \
-    $(call find-copy-subdir-files,*,${LOCAL_PATH}/prebuilt/modules,${TARGET_COPY_OUT_RECOVERY}/root/lib/modules) \
-    $(LOCAL_PATH)/prebuilt/modules.load.recovery:${TARGET_COPY_OUT_RECOVERY}/root/lib/modules/modules.load.recovery
+# Kernel modules (5.10-gki, from stock vendor_boot recovery ramdisk) live in
+# recovery/root/lib/modules/ and are auto-packed into the recovery ramdisk
+# (they must NOT go through PRODUCT_COPY_FILES: AOSP rejects ELF files there).
+# With BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT they land in vendor_boot.
+# Loaded at boot by kernel_module_loader (ymdzq patch: load prebuilt modules first)
 
 # Stock recovery ramdisk init rc files are placed in recovery/root/ (auto-packed)
 # fstab: TARGET_RECOVERY_FSTAB set in BoardConfig
