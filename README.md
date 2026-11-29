@@ -1,5 +1,8 @@
 # OrangeFox Recovery for iQOO Z8 (PD2314)
 
+> ⚠️ **本仓库因云编译需要公开。当前处于移植调试期，产物未经真机测试，请勿直接刷入使用。**
+> This repo is public because cloud CI requires it. The recovery images produced here are **untested** — do NOT flash them.
+
 Unofficial OrangeFox (fox_12.1) device tree for **iQOO Z8**, built via
 [ymdzq/OrangeFox-Action-Builder](https://github.com/ymdzq/OrangeFox-Action-Builder).
 
