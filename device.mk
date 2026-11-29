@@ -24,11 +24,11 @@ ENABLE_VIRTUAL_AB := true
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
-# Kernel modules (5.10-gki, from stock vendor_boot recovery ramdisk) live in
-# recovery/root/lib/modules/ and are auto-packed into the recovery ramdisk
-# (they must NOT go through PRODUCT_COPY_FILES: AOSP rejects ELF files there).
-# With BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT they land in vendor_boot.
-# Loaded at boot by kernel_module_loader (ymdzq patch: load prebuilt modules first)
+# Kernel modules are installed via BOARD_VENDOR_RAMDISK_KERNEL_MODULES
+# (BoardConfig.mk) — the canonical GKI mechanism. ELF files must NOT go
+# through PRODUCT_COPY_FILES (AOSP rejects them there).
 
-# Stock recovery ramdisk init rc files are placed in recovery/root/ (auto-packed)
-# fstab: TARGET_RECOVERY_FSTAB set in BoardConfig
+# Non-ELF recovery root additions (stock rc files + touch firmware) must be
+# copied explicitly — nothing in the tree does it automatically.
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,${LOCAL_PATH}/recovery/root,${TARGET_COPY_OUT_RECOVERY}/root)

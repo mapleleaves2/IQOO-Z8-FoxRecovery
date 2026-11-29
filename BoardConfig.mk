@@ -60,9 +60,20 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # Recovery as vendor_boot (iQOO Z8 has NO dedicated recovery partition)
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 134217728
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
-BOARD_VENDOR_RAMDISK_COMPRESSION := lz4 # stock vendor_boot ramdisk is lz4_legacy
+BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 8388608 # TODO: verify against real GPT
+
+# GKI: required so init_first_stage/linker and kernel modules install into
+# vendor ramdisk (without it vendor_boot.img is packed with an EMPTY ramdisk)
+BOARD_USES_GENERIC_KERNEL_IMAGE := true
+BOARD_RAMDISK_USE_LZ4 := true # stock vendor_boot ramdisk is lz4 legacy
+
+# Kernel modules into vendor ramdisk (canonical GKI mechanism; stock top-level
+# flat set = 274 .ko incl. wifi modules referenced by init.recovery.wifi.rc)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/prebuilt/modules/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(DEVICE_PATH)/prebuilt/modules/modules.load
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(DEVICE_PATH)/prebuilt/modules/modules.load.recovery
 
 # A/B
 AB_OTA_UPDATER := true
