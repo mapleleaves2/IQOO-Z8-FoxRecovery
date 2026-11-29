@@ -77,8 +77,9 @@ export OF_DYNAMIC_FULL_SIZE=10737418240
 export FOX_USE_UPDATED_MAGISKBOOT=1
 export FOX_PATCH_VBMETA_FLAG=1
 
-F=$(find "device" -maxdepth 2 -name "z8")
+F=$(find "device" -maxdepth 3 -type d -name "z8" | head -1)
 # 修改启动画面背景色为#000000
+mkdir -p "$F"/recovery/root/twres
 \cp -fp bootable/recovery/gui/theme/portrait_hdpi/splash.xml "$F"/recovery/root/twres/splash.xml
 sed -i 's/value="#D34E38"/value="#000000"/g' "$F"/recovery/root/twres/splash.xml
 sed -i 's/value="#FF8038"/value="#000000"/g' "$F"/recovery/root/twres/splash.xml

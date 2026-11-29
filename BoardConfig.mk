@@ -60,6 +60,7 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # Recovery as vendor_boot (iQOO Z8 has NO dedicated recovery partition)
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 134217728
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_VENDOR_RAMDISK_COMPRESSION := lz4 # stock vendor_boot ramdisk is lz4_legacy
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 8388608 # TODO: verify against real GPT
 
@@ -86,7 +87,7 @@ BOARD_AVB_ENABLE := false
 # Partitions (values TODO: verify against on-device GPT; floor = sum of OTA dynamic images ≈ 10.0GB)
 BOARD_SUPER_PARTITION_SIZE := 10737418240
 BOARD_SUPER_PARTITION_GROUPS := mtk_dynamic_partitions
-BOARD_MTK_DYNAMIC_PARTITIONS_SIZE := 10733406208
+BOARD_MTK_DYNAMIC_PARTITIONS_SIZE := 10733223936 # super - 4MB, exact
 BOARD_MTK_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext product vendor vendor_dlkm odm odm_dlkm
 BOARD_PARTITION_LIST := $(call to-upper, $(BOARD_MTK_DYNAMIC_PARTITIONS_PARTITION_LIST))
 $(foreach p, $(BOARD_PARTITION_LIST), $(eval BOARD_$(p)IMAGE_FILE_SYSTEM_TYPE := erofs))
