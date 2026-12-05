@@ -66,9 +66,46 @@ $(FSRD)/fstab.mt6895: $(FS)/fstab.mt6895
 $(FSRD)/fstab.emmc: $(FS)/fstab.emmc
 	$(copy-file-to-target)
 
-$(FSRD)/system/bin/%: $(FS)/system/bin/% | $(FSRD)/system/bin
+# Explicit rules only: kati rejects pattern rules ("implicit rules are
+# obsolete"). Keep one rule per file, matching VENDOR_RAMDISK_EXTRA_FILES.
+$(FSRD)/system/bin/e2fsck: $(FS)/system/bin/e2fsck | $(FSRD)/system/bin
 	$(copy-file-to-target)
-$(FSRD)/system/lib64/%: $(FS)/system/lib64/% | $(FSRD)/system/lib64
+$(FSRD)/system/bin/linker64: $(FS)/system/bin/linker64 | $(FSRD)/system/bin
+	$(copy-file-to-target)
+$(FSRD)/system/bin/linker_asan64: $(FS)/system/bin/linker_asan64 | $(FSRD)/system/bin
+	$(copy-file-to-target)
+$(FSRD)/system/bin/snapuserd: $(FS)/system/bin/snapuserd | $(FSRD)/system/bin
+	$(copy-file-to-target)
+
+$(FSRD)/system/lib64/ld-android.so: $(FS)/system/lib64/ld-android.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libbase.so: $(FS)/system/lib64/libbase.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libc++.so: $(FS)/system/lib64/libc++.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libc.so: $(FS)/system/lib64/libc.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libdl.so: $(FS)/system/lib64/libdl.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2_blkid.so: $(FS)/system/lib64/libext2_blkid.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2_com_err.so: $(FS)/system/lib64/libext2_com_err.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2_e2p.so: $(FS)/system/lib64/libext2_e2p.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2_quota.so: $(FS)/system/lib64/libext2_quota.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2_uuid.so: $(FS)/system/lib64/libext2_uuid.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libext2fs.so: $(FS)/system/lib64/libext2fs.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/liblog.so: $(FS)/system/lib64/liblog.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libm.so: $(FS)/system/lib64/libm.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libsparse.so: $(FS)/system/lib64/libsparse.so | $(FSRD)/system/lib64
+	$(copy-file-to-target)
+$(FSRD)/system/lib64/libz.so: $(FS)/system/lib64/libz.so | $(FSRD)/system/lib64
 	$(copy-file-to-target)
 
 $(FSRD)/system/bin $(FSRD)/system/lib64:
