@@ -49,6 +49,11 @@ def serialize(ents):
     maxino = max((e["f"][0] for e in ents), default=0)
     nxt = [maxino]
     for e in ents:
+        if e["name"] == "TRAILER!!!":
+            # parse_cpio keeps the trailer as an entry; serialize must write
+            # exactly one trailer at the very end. Writing it here would
+            # truncate every entry appended after it.
+            continue
         f = list(e["f"])
         name = e["name"].encode()
         if e.get("newino"):
