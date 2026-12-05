@@ -71,9 +71,21 @@ BOARD_RAMDISK_USE_LZ4 := true # stock vendor_boot ramdisk is lz4 legacy
 
 # Kernel modules into vendor ramdisk (canonical GKI mechanism; stock top-level
 # flat set = 274 .ko incl. wifi modules referenced by init.recovery.wifi.rc)
+# NOTE: do NOT set BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD / _RECOVERY_ variant.
+# The OrangeFox build system treats those list files as modules, installs them
+# into lib/modules/ and writes their basename into the generated modules.load
+# (product contained literal "modules.load" -> zero modules loaded at boot).
+# Real stock lists are injected verbatim via AndroidBoard.mk instead.
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/prebuilt/modules/*.ko)
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(DEVICE_PATH)/prebuilt/modules/modules.load
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(DEVICE_PATH)/prebuilt/modules/modules.load.recovery
+
+# Load addresses must match stock vendor_boot exactly (bootloader places
+# vendor ramdisk/dtb at these physical addresses).
+# stock: kernel 0x40000000, ramdisk 0x66f00000, tags 0x47c80000, dtb 0x47c80000
+BOARD_KERNEL_BASE       := 0x40000000
+BOARD_KERNEL_OFFSET     := 0x00000000
+BOARD_RAMDISK_OFFSET    := 0x26f00000
+BOARD_TAGS_OFFSET       := 0x07c80000
+BOARD_DTB_OFFSET        := 0x07c80000
 
 # A/B
 AB_OTA_UPDATER := true
