@@ -1,0 +1,52 @@
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index 83c9080a..ee60ccb1 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -626,6 +626,47 @@ void TWPartitionManager::Setup_Fstab_Partitions(bool Display_Error) {
+ 			Setup_Settings_Storage_Partition(settings_partition);
+ 		}
+ 
++	// ---- Z8 early-TEE chain: rc on post-fs runs before recovery creates dm-4 ----
++	// vendor is a logical partition; dm-4 is built by Process_Fstab() ->
++	// Setup_Super_Devices() which runs before this function (twrp.cpp:533 -> 545).
++	// init's on post-fs cannot mount vendor / start TEE HALs, so do it here,
++	// before Decrypt_Data() needs keystore2/keymint for FBE system-wide keys.
++	{
++		LOGINFO("Z8 early-TEE: prepare keystore2 db dir in /tmp\n");
++		TWFunc::Exec_Cmd("mkdir -p /tmp/misc/keystore", false);
++		TWFunc::Exec_Cmd("chown keystore:keystore /tmp/misc/keystore", false);
++		TWFunc::Exec_Cmd("chmod 0700 /tmp/misc/keystore", false);
++
++		LOGINFO("Z8 early-TEE: mount logical vendor (dm-4)\n");
++		TWFunc::Exec_Cmd("mount -t erofs -o ro /dev/block/dm-4 /vendor", false);
++		if (!TWFunc::Path_Exists("/vendor/bin/mcDriverDaemon"))
++			TWFunc::Exec_Cmd("mount -t erofs -o ro /dev/block/by-name/vendor /vendor", false);
++
++		auto z8_wait_svc = [](const char* n, int ms) -> bool {
++			std::string p = std::string("init.svc.") + n;
++			for (int i = 0; i < ms / 100; ++i) {
++				if (android::base::GetProperty(p, "") == "running") return true;
++				usleep(100000);
++			}
++			return false;
++		};
++
++		property_set("ctl.start", "mobicore");
++		z8_wait_svc("mobicore", 5000);
++		property_set("ctl.start", "keymaster-5-0");
++		z8_wait_svc("keymaster-5-0", 5000);
++		property_set("ctl.start", "gatekeeper-1-0");
++		z8_wait_svc("gatekeeper-1-0", 3000);
++		property_set("ctl.start", "keystore2");
++		z8_wait_svc("keystore2", 8000);
++
++		LOGINFO("Z8 early-TEE: mc=%s km=%s gk=%s ks2=%s\n",
++			android::base::GetProperty("init.svc.mobicore", "").c_str(),
++			android::base::GetProperty("init.svc.keymaster-5-0", "").c_str(),
++			android::base::GetProperty("init.svc.gatekeeper-1-0", "").c_str(),
++			android::base::GetProperty("init.svc.keystore2", "").c_str());
++	}
++
+ 	#ifdef TW_INCLUDE_CRYPTO
+ 		DataManager::SetValue(TW_IS_ENCRYPTED, 1);
+ 		Decrypt_Data();
