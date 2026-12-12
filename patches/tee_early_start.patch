@@ -1,8 +1,8 @@
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index 83c9080a..e68acd08 100755
+index 83c9080a..dd7dd70f 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
-@@ -626,6 +626,64 @@ void TWPartitionManager::Setup_Fstab_Partitions(bool Display_Error) {
+@@ -626,6 +626,77 @@ void TWPartitionManager::Setup_Fstab_Partitions(bool Display_Error) {
  			Setup_Settings_Storage_Partition(settings_partition);
  		}
  
@@ -12,28 +12,41 @@ index 83c9080a..e68acd08 100755
 +	// init's on post-fs cannot mount vendor / start TEE HALs, so do it here,
 +	// before Decrypt_Data() needs keystore2/keymint for FBE system-wide keys.
 +	// ro.z8.early_tee=0 skips the whole chain (for A/B debugging).
++	//
++	// IMPORTANT: every external command MUST run with a timeout. TWFunc::Exec_Cmd
++	// uses waitpid(pid,0) with no timeout -- if mount blocks in kernel the main
++	// GUI thread hangs forever (orange fox logo freeze). Use Wait_For_Child_Timeout.
 +	{
 +		auto z8_kmsg = [](const char* tag, const char* msg) {
 +			FILE* f = fopen("/dev/kmsg", "w");
 +			if (f) { fprintf(f, "<6>Z8 early-TEE [%s]: %s\n", tag, msg); fclose(f); }
++			FILE* p = fopen("/cache/recovery/early_tee.log", "a");
++			if (p) { fprintf(p, "[%s] %s\n", tag, msg); fclose(p); }
 +			LOGINFO("Z8 early-TEE [%s]: %s\n", tag, msg);
++		};
++		auto z8_exec = [](const char* cmd, int sec) -> int {
++			pid_t pid = fork();
++			if (pid == 0) {
++				execl("/system/bin/sh", "sh", "-c", cmd, (char*)NULL);
++				_exit(127);
++			}
++			if (pid < 0) return -1;
++			int status = 0;
++			int rc = TWFunc::Wait_For_Child_Timeout(pid, &status, cmd, sec);
++			return rc;
 +		};
 +		std::string z8_dis = android::base::GetProperty("ro.z8.early_tee", "1");
 +		if (z8_dis == "0") {
 +			z8_kmsg("SKIP", "ro.z8.early_tee=0, chain disabled");
 +		} else {
 +		z8_kmsg("STEP", "enter early-TEE block");
-+		TWFunc::Exec_Cmd("mkdir -p /tmp/misc/keystore", false);
-+		TWFunc::Exec_Cmd("chown keystore:keystore /tmp/misc/keystore", false);
-+		TWFunc::Exec_Cmd("chmod 0700 /tmp/misc/keystore", false);
++		z8_exec("mkdir -p /tmp/misc/keystore", 5);
++		z8_exec("chown keystore:keystore /tmp/misc/keystore", 5);
++		z8_exec("chmod 0700 /tmp/misc/keystore", 5);
 +		z8_kmsg("STEP", "keystore2 db dir ready");
 +
-+		z8_kmsg("STEP", "mounting dm-4 vendor (erofs)");
-+		TWFunc::Exec_Cmd("mount -t erofs -o ro /dev/block/dm-4 /vendor", false);
-+		if (!TWFunc::Path_Exists("/vendor/bin/mcDriverDaemon")) {
-+			z8_kmsg("WARN", "dm-4 vendor missing mcDriverDaemon, try by-name");
-+			TWFunc::Exec_Cmd("mount -t erofs -o ro /dev/block/by-name/vendor /vendor", false);
-+		}
++		z8_kmsg("STEP", "mounting vendor (toybox erofs by-name)");
++		z8_exec("toybox mount -t erofs -o ro /dev/block/by-name/vendor /vendor", 8);
 +		z8_kmsg("STEP", TWFunc::Path_Exists("/vendor/bin/mcDriverDaemon") ? "vendor mounted OK" : "vendor mount FAILED");
 +
 +		auto z8_wait_svc = [](const char* n, int ms) -> bool {
@@ -57,7 +70,7 @@ index 83c9080a..e68acd08 100755
 +		bool z8_gk = z8_wait_svc("gatekeeper-1-0", 3000);
 +		z8_kmsg("SVC", z8_gk ? "gatekeeper running" : "gatekeeper TIMEOUT/STOPPED");
 +		property_set("ctl.start", "keystore2");
-+		bool z8_ks = z8_wait_svc("keystore2", 25000);
++		bool z8_ks = z8_wait_svc("keystore2", 15000);
 +		z8_kmsg("SVC", z8_ks ? "keystore2 running" : "keystore2 TIMEOUT/STOPPED");
 +
 +		z8_kmsg("DONE", "chain finished, entering Decrypt_Data");
