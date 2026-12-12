@@ -36,7 +36,7 @@ index 83c9080a..e68acd08 100755
 +		}
 +		z8_kmsg("STEP", TWFunc::Path_Exists("/vendor/bin/mcDriverDaemon") ? "vendor mounted OK" : "vendor mount FAILED");
 +
-+		auto z8_wait_svc = [&z8_kmsg](const char* n, int ms) -> bool {
++		auto z8_wait_svc = [](const char* n, int ms) -> bool {
 +			std::string p = std::string("init.svc.") + n;
 +			for (int i = 0; i < ms / 100; ++i) {
 +				std::string v = android::base::GetProperty(p, "");
